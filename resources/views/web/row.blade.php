@@ -1,0 +1,10 @@
+{{-- คำขอ 1 รายการ ใช้ทั้งหน้ารวมและหน้าลีด ($inLead) --}}
+@php $D = \App\Support\Ui\Ui::class; $w = $q->isWaiting(); $cut = $q->lead->dnc_at || $q->contact?->is_blocked; $own = $q->lead->editableBy(auth()->user()); $in = $inLead ?? false; @endphp
+<article class="dl-wq"><div class="hd"><span class="min-w-0 flex-grow-1">@if ($in)<b>{{ $q->product?->name ?? 'ข้อความทั่วไป' }}</b>@else<a class="dl-lk" href="{{ route('leads.show', $q->lead) }}">{{ $q->company }}</a>@endif<small>{{ $q->name ?? 'ลบข้อมูลผู้ติดต่อแล้ว' }} · {{ $D::date($q->created_at, 'time') }}@unless ($in) · {{ $q->lead->owner?->name ?? 'ไม่มีผู้ดูแล' }}@endunless</small></span>
+        @if ($cut)<x-ui.pill tone="danger" icon="slash-circle">ห้ามติดต่อ</x-ui.pill>@elseif ($w)<x-ui.pill tone="warning" icon="hourglass-split">รอติดต่อ</x-ui.pill>@else<x-ui.pill tone="success" icon="check-circle">จัดการแล้ว</x-ui.pill>@endif</div>
+    @if (! $in && $q->product)<p class="mb-1"><i class="bi bi-box-seam me-1" aria-hidden="true"></i>สนใจ {{ $q->product->name }}</p>@endif
+    @if ($q->message)<p class="dl-pre">{{ $q->message }}</p>@endif
+    @if ($cut)<p class="text-danger mb-1">{{ $q->was_blocked ? 'เคยขอไม่ให้ติดต่อ แต่ส่งฟอร์มนี้มาเอง ให้ผู้จัดการตัดสินใจยกเลิกห้ามติดต่อก่อนโทร' : 'ตั้งห้ามติดต่อหลังจากส่งฟอร์มนี้' }}</p>@endif
+    <details class="dl-old"><summary>หลักฐานความยินยอม</summary><p class="dl-pre mb-0">{{ $q->consent_text }}</p><small>กดยินยอม {{ $D::date($q->consent_at, 'time') }}{{ $q->mail_ok ? ' · รับข่าวทางอีเมล' : '' }}</small></details>
+    @if ($own)<div class="act">@if ($w && ! $cut)<a class="btn btn-sm btn-primary" href="{{ route('calls.create', $q->lead) }}"><i class="bi bi-telephone-plus" aria-hidden="true"></i>บันทึกการโทร</a>@endif @if ($w)<button type="button" class="btn btn-sm btn-light" data-ux-post="{{ route('web.done', $q) }}">จัดการแล้ว</button>@endif @can(\App\Support\Permissions::MANAGE)<button type="button" class="btn btn-sm btn-ghost text-danger" data-ux-post="{{ route('web.spam', $q) }}" data-ask="แจ้งว่าไม่ใช่ลูกค้าจริงใช่ไหม" data-ask-text="ซ่อนคำขอนี้ ถ้าลีดยังไม่มีใครแตะ จะย้ายลงถังขยะด้วย">สแปม</button>@endcan</div>@endif
+</article>

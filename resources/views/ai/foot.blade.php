@@ -1,0 +1,2 @@
+@if ($a['strange'] ?? [])<div class="ux-note t-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span class="grow"><b>ตัวเลขที่ไม่พบในหลักฐาน:</b> {{ implode(', ', $a['strange']) }} ตรวจก่อนใช้</span></div>@endif
+<p class="dl-ai-ft">{{ \App\Services\Ai\Assistant::when($r) }} · ใช้หลักฐาน {{ $r->facts->where('used', true)->count() }} จาก {{ $r->facts->count() }} ชิ้น <button type="button" class="dl-a" data-ai-sent="{{ route('ai.sent', $r) }}">ดูข้อความที่ส่งให้ AI</button></p>

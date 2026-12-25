@@ -1,0 +1,2 @@
+@php [$ic, $ti] = $n->look(); @endphp
+<a href="{{ route('notices.open', $n->id) }}" @class(['dl-nt', 'is-new' => ! $n->read_at])><span class="ti tint-{{ $ti }}"><i class="bi bi-{{ $ic }}" aria-hidden="true"></i></span><span class="min-w-0"><b>{{ $n->title }}</b><small>{{ $n->body }}</small><time>{{ \App\Support\Ui\Ui::date($n->created_at, 'time') }}</time></span>@if (! $n->read_at)<i class="dot" title="ยังไม่อ่าน"><span class="visually-hidden">ยังไม่อ่าน</span></i>@endif</a>

@@ -1,0 +1,6 @@
+@php $ui = \App\Support\Ui\Ui::class; $ready = $e->items->where('kind', 'ready'); $todo = $e->items->where('kind', 'todo'); @endphp
+<div class="ui-panel-head"><span class="ti tint-primary dl-pti"><i class="bi bi-envelope" aria-hidden="true"></i></span><div class="min-w-0"><h3>{{ $e->subject ?: 'ยังไม่มีหัวเรื่อง' }}</h3><p class="text-muted small mb-1">{{ $e->lead->company }}{{ $e->to_name ? ' · ถึง '.$e->to_name : '' }}</p><x-ui.pill map="email" :status="$e->status" /></div></div>
+@if ($e->error)<div class="ux-note t-danger"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span class="grow">ส่งไม่สำเร็จ: {{ $e->error }}</span></div>@endif
+@if ($todo->isNotEmpty() && $e->status === 'draft')<h4>ยังต้องเตรียม</h4><ul class="dl-qs">@foreach ($todo as $i)<li><i class="bi bi-circle" aria-hidden="true"></i>{{ $i->label }}</li>@endforeach</ul>@endif
+@if ($e->body)<h4>เนื้อหา</h4><p class="dl-pre">{{ \Illuminate\Support\Str::limit($e->body, 700) }}</p>@endif
+<div class="ui-panel-actions"><a class="btn btn-primary" href="{{ route('emails.show', $e) }}">{{ $can && $e->open() ? 'เปิดร่าง' : 'เปิดอ่าน' }}</a><a class="btn btn-soft" href="{{ route('leads.show', $e->lead_id) }}">เปิดหน้าลีด</a></div>

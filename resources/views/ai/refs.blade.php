@@ -1,0 +1,2 @@
+@php $rows = $r->facts->whereIn('ref', $refs ?? []); @endphp
+@if ($rows->isNotEmpty())<span class="dl-refs">@foreach ($rows as $f)@php $u = $f->url($r); @endphp <{{ $u ? 'a' : 'span' }} class="dl-ref" @if ($u) href="{{ $u }}" target="_blank" rel="noopener" @endif><i class="bi bi-{{ \App\Models\AiRunFact::ICONS[$f->type] ?? 'patch-check' }}" aria-hidden="true"></i>{{ \Illuminate\Support\Str::limit(\App\Services\Ai\Redactor::restore([$f->label], $r->names ?? [])[0], 40) }}</{{ $u ? 'a' : 'span' }}>@endforeach</span>@endif

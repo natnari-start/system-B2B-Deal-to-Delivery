@@ -1,0 +1,281 @@
+/* ==========================================================================
+   sb-base.css (Super App UI: สีและหน้าตาของ control)
+   โหลดต่อจาก bootstrap.min.css และ bootstrap-reskin.css (หน้าจอเดิม) แล้วตามด้วย app.css
+   SECTION 1 = สี (ค่าตั้งต้น) · ธีมที่ผู้ดูแลเลือกเขียนทับ --sb-primary* ใน <style id="theme-vars">
+   SECTION 2 ลงไป = หน้าตาของ control ห้ามแก้รายโปรเจ็กต์
+   ========================================================================== */
+
+/* ==========================================================================
+   SECTION 1: TOKENS
+   ========================================================================== */
+:root {
+    --sb-primary: #17427C;
+    --sb-primary-rgb: 23, 66, 124;
+    --sb-primary-600: #153B70;
+    --sb-primary-700: #11305B;
+    --sb-primary-50: #EFF2F6;
+    --sb-primary-100: #DFE5ED;
+    --sb-primary-200: #BECADA;
+    --sb-grad-from: #4A5C99;
+    --sb-grad-to: #163F77;
+
+    --sb-bg: #f4f5f7;
+    --sb-card: #ffffff;
+    --sb-border: #eceef2;
+    --sb-line: #f0f1f4;
+    --sb-text: #1f2937;
+    --sb-text-soft: #374151;
+    --sb-muted: #6b7280;
+    --sb-faint: #9ca3af;
+
+    --sb-success: #16a34a;  --sb-success-50: #ecfdf3;  --sb-success-700: #15803d;
+    --sb-warning: #d97706;  --sb-warning-50: #fff7e6;  --sb-warning-700: #b45309;
+    --sb-danger:  #dc2626;  --sb-danger-50:  #fef2f2;  --sb-danger-700:  #b91c1c;
+    --sb-info:    #0284c7;  --sb-info-50:    #eff8ff;
+    --sb-purple:  #7c3aed;  --sb-purple-50:  #f5f0ff;
+    --sb-teal:    #0d9488;  --sb-teal-50:    #ecfdf9;
+    --sb-blue:    #2563eb;  --sb-blue-50:    #eff4ff;
+
+    /* v5: พื้นและเส้นสีกลาง (เดิมเขียนรหัสสีตรง ๆ) โหมดมืดเขียนทับชุดนี้ใน ui-v5.css */
+    --sb-soft: #fafbfc;  --sb-soft-2: #f7f8fa;  --sb-soft-3: #f3f4f7;  --sb-soft-4: #eef0f3;
+    --sb-line-2: #e3e6eb;  --sb-glass: rgba(255, 255, 255, .92);
+    --sb-info-700: #075985;  --sb-blue-700: #1e40af;  --sb-purple-700: #5b21b6;  --sb-teal-700: #0f766e;
+    --sb-success-800: #166534;  --sb-warning-800: #92400e;  --sb-danger-800: #991b1b;  --sb-danger-100: #fde2df;
+    --sb-bronze-50: #fbeee2;  --sb-bronze-700: #a0582a;
+
+    --sb-radius: 16px;
+    --sb-radius-btn: 12px;
+    --sb-radius-sm: 10px;
+    --sb-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 2px 8px rgba(16, 24, 40, .04);
+    --sb-shadow-lg: 0 10px 30px rgba(16, 24, 40, .10);
+
+    --sb-rail-w: 84px;
+    --sb-topbar-h: 62px;
+    --sb-bottomnav-h: 64px;
+
+    --bs-body-font-family: "Sarabun", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bs-font-sans-serif: var(--bs-body-font-family);
+    --bs-body-color: var(--sb-text);
+    --bs-body-bg: var(--sb-bg);
+    --bs-border-color: var(--sb-border);
+    --bs-border-radius: 12px;
+    --bs-link-color: var(--sb-primary);
+    --bs-link-color-rgb: var(--sb-primary-rgb);
+    --bs-link-hover-color: var(--sb-primary-700);
+    --bs-primary: var(--sb-primary);
+    --bs-primary-rgb: var(--sb-primary-rgb);
+    --bs-primary-bg-subtle: var(--sb-primary-50);
+    --bs-primary-text-emphasis: var(--sb-primary-700);
+
+    /* ชื่อเก่าของหน้าจอเดิม ผูกกับ token ใหม่ หน้าเก่าทุกหน้าจึงเปลี่ยนตามธีมโดยไม่ต้องแก้ทีละหน้า */
+    --ia-ink: var(--sb-text);
+    --ia-ink-soft: var(--sb-text-soft);
+    --ia-muted: var(--sb-muted);
+    --ia-line: var(--sb-border);
+    --ia-line-soft: var(--sb-line);
+    --ia-surface: var(--sb-bg);
+    --ia-panel: var(--sb-card);
+    --ia-primary: var(--sb-primary);
+    --ia-primary-dark: var(--sb-primary-700);
+    --ia-primary-soft: var(--sb-primary-50);
+    --ia-amber: var(--sb-warning);
+    --ia-amber-soft: var(--sb-warning-50);
+    --ia-green: var(--sb-success);
+    --ia-green-soft: var(--sb-success-50);
+    --ia-red: var(--sb-danger);
+    --ia-red-soft: var(--sb-danger-50);
+    --ia-radius: var(--sb-radius);
+    --ia-radius-sm: var(--sb-radius-sm);
+    --ia-shadow: var(--sb-shadow-lg);
+    --ia-topbar-h: var(--sb-topbar-h);
+    --ia-sidebar-w: var(--sb-rail-w);
+}
+
+/* ==========================================================================
+   SECTION 2: CONTROLS
+   ========================================================================== */
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    font-family: var(--bs-body-font-family);
+    font-size: 15px;
+    color: var(--sb-text);
+    background: var(--sb-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--sb-primary); text-decoration: none; }
+a:hover { color: var(--sb-primary-700); }
+
+h1, h2, h3, h4, h5, h6 { color: var(--sb-text); letter-spacing: -.01em; }
+
+/* ปุ่ม */
+.btn {
+    --bs-btn-padding-y: .5rem;
+    --bs-btn-padding-x: 1rem;
+    --bs-btn-font-weight: 500;
+    --bs-btn-border-radius: var(--sb-radius-btn);
+    --bs-btn-focus-shadow-rgb: var(--sb-primary-rgb);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+}
+.btn-sm { --bs-btn-padding-y: .32rem; --bs-btn-padding-x: .7rem; --bs-btn-font-size: .85rem; --bs-btn-border-radius: var(--sb-radius-sm); }
+.btn-lg { --bs-btn-border-radius: 14px; }
+
+.btn-primary {
+    --bs-btn-bg: var(--sb-primary);
+    --bs-btn-border-color: var(--sb-primary);
+    --bs-btn-hover-bg: var(--sb-primary-600);
+    --bs-btn-hover-border-color: var(--sb-primary-600);
+    --bs-btn-active-bg: var(--sb-primary-700);
+    --bs-btn-active-border-color: var(--sb-primary-700);
+    --bs-btn-disabled-bg: var(--sb-primary);
+    --bs-btn-disabled-border-color: var(--sb-primary);
+    box-shadow: 0 4px 12px rgba(var(--sb-primary-rgb), .25);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--sb-primary);
+    --bs-btn-border-color: var(--sb-primary-200);
+    --bs-btn-hover-bg: var(--sb-primary-50);
+    --bs-btn-hover-color: var(--sb-primary-700);
+    --bs-btn-hover-border-color: var(--sb-primary);
+    --bs-btn-active-bg: var(--sb-primary-100);
+    --bs-btn-active-color: var(--sb-primary-700);
+    --bs-btn-active-border-color: var(--sb-primary);
+}
+.btn-outline-secondary, .btn-light {
+    --bs-btn-color: var(--sb-text-soft);
+    --bs-btn-bg: var(--sb-card);
+    --bs-btn-border-color: var(--sb-border);
+    --bs-btn-hover-bg: var(--sb-soft-2);
+    --bs-btn-hover-color: var(--sb-text);
+    --bs-btn-hover-border-color: var(--sb-line-2);
+    --bs-btn-active-bg: var(--sb-soft-4);
+    --bs-btn-active-color: var(--sb-text);
+    --bs-btn-active-border-color: var(--sb-line-2);
+}
+.btn-soft {
+    --bs-btn-color: var(--sb-primary-700);
+    --bs-btn-bg: var(--sb-primary-50);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-bg: var(--sb-primary-100);
+    --bs-btn-hover-color: var(--sb-primary-700);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-bg: var(--sb-primary-100);
+    --bs-btn-active-color: var(--sb-primary-700);
+}
+.btn-danger-soft {
+    --bs-btn-color: var(--sb-danger-700);
+    --bs-btn-bg: var(--sb-danger-50);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-bg: var(--sb-danger-100);
+    --bs-btn-hover-color: var(--sb-danger-700);
+    --bs-btn-hover-border-color: transparent;
+}
+.btn-icon { padding: .4rem; width: 2.25rem; height: 2.25rem; }
+.btn-sm.btn-icon { width: 1.95rem; height: 1.95rem; padding: .25rem; }
+
+/* ช่องกรอก */
+.form-control, .form-select {
+    border-color: var(--sb-line-2);
+    border-radius: var(--sb-radius-btn);
+    padding: .5rem .8rem;
+    font-size: .95rem;
+    background-color: var(--sb-card);
+}
+.form-control-sm, .form-select-sm { border-radius: var(--sb-radius-sm); padding: .32rem .65rem; font-size: .85rem; }
+.form-control:focus, .form-select:focus {
+    border-color: var(--sb-primary-200);
+    box-shadow: 0 0 0 .22rem rgba(var(--sb-primary-rgb), .15);
+}
+.form-control-color { padding: .3rem; width: 3.2rem; }
+.input-group-text { border-color: var(--sb-line-2); background: var(--sb-soft-2); border-radius: var(--sb-radius-btn); }
+.form-label { font-size: .85rem; font-weight: 600; color: var(--sb-text-soft); margin-bottom: .3rem; }
+.form-text { font-size: .78rem; color: var(--sb-muted); }
+.form-check-input:checked { background-color: var(--sb-primary); border-color: var(--sb-primary); }
+.form-check-input:focus { border-color: var(--sb-primary-200); box-shadow: 0 0 0 .22rem rgba(var(--sb-primary-rgb), .15); }
+
+/* การ์ด: ไม่มีเส้นขอบ ใช้เงานุ่ม */
+.card {
+    --bs-card-border-width: 0;
+    --bs-card-border-radius: var(--sb-radius);
+    --bs-card-inner-border-radius: var(--sb-radius);
+    --bs-card-cap-bg: var(--sb-card);
+    box-shadow: var(--sb-shadow);
+}
+.card-header { border-bottom: 1px solid var(--sb-line); padding: .9rem 1.15rem; font-weight: 600; }
+.card-header h5, .card-header .h5 { font-size: 1rem; font-weight: 700; margin: 0; }
+.card-body { padding: 1.15rem; }
+.card-footer { background: var(--sb-card); border-top: 1px solid var(--sb-line); }
+
+/* modal */
+.modal-content { border: 0; border-radius: 20px; box-shadow: var(--sb-shadow-lg); }
+.modal-header { border-bottom: 1px solid var(--sb-line); padding: 1rem 1.25rem; }
+.modal-header .modal-title { font-weight: 700; font-size: 1.08rem; }
+.modal-footer { border-top: 1px solid var(--sb-line); padding: .8rem 1.25rem; }
+.modal-body { padding: 1.15rem 1.25rem; }
+.modal-backdrop.show { opacity: .4; }
+
+/*
+ | ทุกฟอร์มใน modal ครอบ header/body/footer ไว้ใน <form> อีกชั้น
+ | ยกการจัดวางแบบ flex column มาไว้ที่ <form> ปุ่มจะติดขอบล่างเสมอและเนื้อหาเลื่อนได้
+ */
+.modal-content > form { display: flex; flex-direction: column; min-height: 0; width: 100%; }
+.modal-content > form > .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.modal-content > form > .modal-header,
+.modal-content > form > .modal-footer { flex: 0 0 auto; }
+
+/* dropdown */
+.dropdown-menu { border: 0; border-radius: 14px; box-shadow: var(--sb-shadow-lg); padding: .4rem; }
+.dropdown-item { border-radius: 9px; padding: .45rem .7rem; font-size: .9rem; }
+.dropdown-item:active, .dropdown-item.active { background: var(--sb-primary-50); color: var(--sb-primary-700); }
+
+/* ตาราง */
+.table { --bs-table-color: var(--sb-text); --bs-table-bg: transparent; margin-bottom: 0; }
+.table > :not(caption) > * > * { padding: .65rem .8rem; border-bottom-color: var(--sb-line); }
+.table thead th {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--sb-muted);
+    background: var(--sb-soft);
+    border-bottom: 1px solid var(--sb-border);
+    white-space: nowrap;
+}
+.table tbody tr { transition: background-color .12s ease; }
+.table-hover > tbody > tr:hover > *, .table tbody tr:hover > * { --bs-table-accent-bg: var(--sb-primary-50); background-color: var(--sb-primary-50); }
+
+/* แท็บ/พิล */
+.nav-pills .nav-link { border-radius: 999px; color: var(--sb-text-soft); font-weight: 500; padding: .42rem 1rem; }
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link { background: var(--sb-primary); color: #fff; }
+.nav-tabs { border-bottom-color: var(--sb-border); }
+.nav-tabs .nav-link { border: 0; border-bottom: 2px solid transparent; color: var(--sb-muted); font-weight: 500; }
+.nav-tabs .nav-link.active { color: var(--sb-primary-700); border-bottom-color: var(--sb-primary); background: transparent; }
+
+/* หน้าถัดไป */
+.pagination { --bs-pagination-border-radius: 10px; gap: .25rem; }
+.page-link { border-radius: 10px !important; border-color: var(--sb-border); color: var(--sb-text-soft); min-width: 2.1rem; text-align: center; }
+.page-item.active .page-link { background: var(--sb-primary); border-color: var(--sb-primary); color: #fff; }
+
+/* แจ้งเตือนในหน้า */
+.alert { border: 0; border-radius: 14px; font-size: .92rem; }
+.alert-info { background: var(--sb-info-50); color: var(--sb-info-700); }
+.alert-warning { background: var(--sb-warning-50); color: var(--sb-warning-800); }
+.alert-danger { background: var(--sb-danger-50); color: var(--sb-danger-800); }
+.alert-success { background: var(--sb-success-50); color: var(--sb-success-800); }
+.alert-secondary { background: var(--sb-soft-3); color: var(--sb-text-soft); }
+
+.badge { font-weight: 600; border-radius: 999px; padding: .35em .65em; }
+.text-bg-primary, .bg-primary { background-color: var(--sb-primary) !important; }
+.text-primary { color: var(--sb-primary) !important; }
+.border-primary { border-color: var(--sb-primary) !important; }
+
+.list-group { --bs-list-group-border-color: var(--sb-line); --bs-list-group-border-radius: var(--sb-radius); }
+.list-group-item.active { background: var(--sb-primary-50); color: var(--sb-primary-700); border-color: var(--sb-line); }
+
+.progress { border-radius: 999px; background: var(--sb-soft-4); }
+.progress-bar { background: var(--sb-primary); }
+
+.invalid-feedback { font-size: .78rem; }
+.was-validated .form-control:invalid, .form-control.is-invalid { border-color: var(--sb-danger); }

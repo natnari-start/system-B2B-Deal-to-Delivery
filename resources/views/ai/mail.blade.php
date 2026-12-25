@@ -1,0 +1,3 @@
+<div class="dl-ai-r"><p class="mb-1"><small class="text-muted">หัวเรื่อง</small><br><b>{{ $a['subject'] }}</b></p><p class="dl-pre dl-ai-m">{{ $a['body'] }}</p>@include('ai.refs', ['refs' => $a['refs']])
+@include('ai.foot')
+<div class="dl-acts"><button type="button" class="btn btn-primary" data-ai-put="{{ \App\Support\Ui\Ui::json(['subject' => $a['subject'], 'body' => $a['body']]) }}" data-used="{{ route('ai.verdict', $r) }}"><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i>ใช้ร่างนี้</button><button type="button" class="btn btn-light" data-ai-again>ลองใหม่</button><button type="button" class="btn btn-light" data-ai-close>ปิด</button></div></div>
