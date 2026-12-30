@@ -34,7 +34,7 @@ class Lead extends Model
 
     public const COMMISSION_TYPES = ['percent' => 'เปอร์เซ็นต์ (%)', 'amount' => 'จำนวนเงิน (บาท)'];
 
-    protected $fillable = ['workspace_id', 'company', 'industry_id', 'website', 'phone', 'about', 'current_system', 'source', 'source_note', 'status', 'owner_id', 'note', 'opener', 'questions', 'created_by', 'dnc_at', 'contract_ok', 'commission_company', 'commission_type', 'commission_value'];
+    protected $fillable = ['workspace_id', 'company', 'industry_id', 'website', 'phone', 'province', 'about', 'current_system', 'source', 'source_note', 'status', 'owner_id', 'note', 'opener', 'questions', 'created_by', 'dnc_at', 'contract_ok', 'commission_company', 'commission_type', 'commission_value'];
 
     protected $casts = ['dnc_at' => 'datetime', 'touched_at' => 'datetime', 'follow_on' => 'date', 'contract_ok' => 'boolean', 'commission_value' => 'decimal:2'];
 

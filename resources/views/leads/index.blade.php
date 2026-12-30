@@ -28,12 +28,16 @@
             </x-ui.empty>
         @else
             <div class="table-responsive"><table class="table ui-table ux-rows">
-                <thead><tr><x-ui.th sort="company">บริษัท</x-ui.th><x-ui.th>สถานะ</x-ui.th><x-ui.th sort="ready">ความพร้อม</x-ui.th><x-ui.th>สินค้าที่เสนอขาย</x-ui.th><x-ui.th>คอมมิชชั่น</x-ui.th><x-ui.th col="ติดตาม" sort="follow">ติดตาม</x-ui.th><x-ui.th col="ผู้ดูแล">ผู้ดูแล</x-ui.th></tr></thead>
+                <thead><tr><x-ui.th sort="company">บริษัท</x-ui.th><x-ui.th>เบอร์โทรศัพท์</x-ui.th><x-ui.th>จังหวัดที่อยู่</x-ui.th><x-ui.th>สถานะ</x-ui.th><x-ui.th sort="ready">ความพร้อม</x-ui.th><x-ui.th>สินค้าที่เสนอขาย</x-ui.th><x-ui.th>คอมมิชชั่น</x-ui.th><x-ui.th col="ติดตาม" sort="follow">ติดตาม</x-ui.th><x-ui.th col="ผู้ดูแล">ผู้ดูแล</x-ui.th></tr></thead>
                 <tbody>@foreach ($rows as $l)
                     @php $p = $l->products->first(); @endphp
                     <tr data-id="{{ $l->id }}" data-panel="{{ route('leads.panel', $l) }}" tabindex="0">
                         <td data-m="lead">
                             <div class="t-cell"><x-ui.av :name="$l->company" /><div class="min-w-0"><b class="t-main" title="{{ $l->company }}">{{ $l->company }}</b><span class="t-sub">{{ $l->industry?->name ?? 'ยังไม่ระบุอุตสาหกรรม' }}</span></div></div>
+                            <div class="d-md-none">
+                                <span class="t-sub">โทร {{ $l->phone ?: '—' }}</span>
+                                <span class="t-sub">จังหวัด {{ $l->province ?: '—' }}</span>
+                            </div>
                             @if ($manage)
                                 <button type="button" class="btn btn-sm btn-light text-danger mt-2"
                                     data-ux-post="{{ route('leads.destroy', $l) }}" data-method="DELETE"
@@ -43,6 +47,8 @@
                                 </button>
                             @endif
                         </td>
+                        <td class="text-nowrap">{{ $l->phone ?: '—' }}</td>
+                        <td>{{ $l->province ?: '—' }}</td>
                         <td data-m="tag">@if ($l->dnc_at)<x-ui.pill tone="danger" icon="slash-circle">ห้ามติดต่อ</x-ui.pill>@else<x-ui.pill map="lead" :status="$l->status" />@endif</td>
                         <td data-m="end"><span class="dl-rd">@include('leads.ready')</span></td>
                         <td>@if ($p)<span class="t-main">{{ $p->name }}</span><span class="t-sub">{{ $p->vendor->name }}{{ $l->products->count() > 1 ? ' และอีก '.($l->products->count() - 1) : '' }}</span>@else<span class="text-muted">-</span>@endif</td>
