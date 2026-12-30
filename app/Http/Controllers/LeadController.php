@@ -410,15 +410,19 @@ class LeadController extends Controller
             'about' => ['nullable', 'string', 'max:3000'], 'current_system' => ['nullable', 'string', 'max:500'], 'source' => ['nullable', Rule::in(array_keys(Lead::SOURCES))], 'source_note' => ['nullable', 'string', 'max:200'],
             'status' => ['required', Rule::in(array_keys(Status::opts('lead')))], 'note' => ['nullable', 'string', 'max:5000'], 'opener' => ['nullable', 'string', 'max:500'], 'questions' => ['nullable', 'string', 'max:3000'], 'tags' => ['nullable', 'string', 'max:500'],
             'products' => ['nullable', 'array', 'max:20'], 'products.*' => ['integer', Rule::exists('products', 'id')->where(fn ($q) => $q->where('workspace_id', $this->ctx->id())->where(fn ($x) => $x->whereNull('deleted_at')->orWhereIn('id', $has)))],
+            'province' => ['nullable', 'string', 'max:80'],
             'commission_company' => ['nullable', 'required_with:commission_type,commission_value', Rule::in(array_keys(Lead::COMMISSION_COMPANIES))],
             'commission_type' => ['nullable', 'required_with:commission_value', Rule::in(array_keys(Lead::COMMISSION_TYPES))],
             'commission_value' => ['nullable', 'required_with:commission_type', 'numeric', 'decimal:0,2', 'min:0', $request->input('commission_type') === 'percent' ? 'max:100' : 'max:9999999999.99'],
             'owner_id' => ['nullable', Rule::in(array_merge(array_keys($this->leads->owners()), array_filter([$l?->owner_id])))],
         ], ['website.regex' => 'เว็บไซต์ไม่ถูกรูปแบบ เช่น example.com', 'phone.regex' => 'เบอร์โทรไม่ถูกต้อง', 'products.*.exists' => 'ไม่พบสินค้านี้ในแคตตาล็อก'],
-            ['company' => 'ชื่อบริษัท', 'industry' => 'อุตสาหกรรม', 'website' => 'เว็บไซต์', 'about' => 'รายละเอียดธุรกิจ', 'current_system' => 'ระบบที่ใช้อยู่', 'source' => 'แหล่งที่มา', 'note' => 'โน้ตฝ่ายขาย', 'opener' => 'ประโยคเปิดสาย', 'questions' => 'คำถาม', 'tags' => 'แท็ก', 'commission_company' => 'บริษัทผู้จ่ายคอมมิชชั่น', 'commission_type' => 'รูปแบบคอมมิชชั่น', 'commission_value' => 'คอมมิชชั่น', 'owner_id' => 'ผู้ดูแล', 'status' => 'สถานะ']);
+            ['company' => 'ชื่อบริษัท', 'province' => 'จังหวัดที่อยู่', 'industry' => 'อุตสาหกรรม', 'website' => 'เว็บไซต์', 'about' => 'รายละเอียดธุรกิจ', 'current_system' => 'ระบบที่ใช้อยู่', 'source' => 'แหล่งที่มา', 'note' => 'โน้ตฝ่ายขาย', 'opener' => 'ประโยคเปิดสาย', 'questions' => 'คำถาม', 'tags' => 'แท็ก', 'commission_company' => 'บริษัทผู้จ่ายคอมมิชชั่น', 'commission_type' => 'รูปแบบคอมมิชชั่น', 'commission_value' => 'คอมมิชชั่น', 'owner_id' => 'ผู้ดูแล', 'status' => 'สถานะ']);
         $lead = ['industry_id' => $this->leads->industry($d['industry'] ?? null)];
         foreach (['company', 'website', 'phone', 'about', 'current_system', 'source', 'source_note', 'status', 'note', 'opener', 'questions'] as $k) {
             $lead[$k] = $d[$k] ?? null;
+        }
+        if ($request->has('province')) {
+            $lead['province'] = $d['province'] ?? null;
         }
         if ($request->hasAny(['commission_company', 'commission_type', 'commission_value'])) {
             $lead['commission_company'] = $d['commission_company'] ?? null;

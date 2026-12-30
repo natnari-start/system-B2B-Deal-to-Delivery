@@ -20,8 +20,9 @@
             <div class="ux-fields">
                 <x-ui.field name="company" label="ชื่อบริษัท" :value="$l->company" req max="160" wide />
                 @include('partials.pick', ['name' => 'industry', 'label' => 'อุตสาหกรรม', 'value' => $new ? '' : $l->industry?->name, 'opts' => $industries, 'ph' => 'เลือก หรือพิมพ์ชื่อใหม่'])
-                <x-ui.field name="phone" label="เบอร์บริษัท" :value="$l->phone" max="30" ph="เช่น 02-000-0000 ต่อ 12" />
+                <x-ui.field name="phone" label="เบอร์โทรศัพท์" :value="$l->phone" max="30" ph="เช่น 02-000-0000 ต่อ 12" />
                 <x-ui.field name="website" label="เว็บไซต์" :value="$l->website" max="190" ph="example.com" en />
+                <x-ui.field name="province" label="จังหวัดที่อยู่" :value="$l->province" max="80" ph="เช่น กรุงเทพมหานคร" />
                 <x-ui.field name="current_system" label="ระบบที่ใช้อยู่ตอนนี้" :value="$l->current_system" max="500" ph="เช่น จดใน Excel" />
                 <x-ui.field name="about" label="ทำธุรกิจอะไร" type="textarea" rows="3" :value="$l->about" max="3000" />
             </div>
