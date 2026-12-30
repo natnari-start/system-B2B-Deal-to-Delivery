@@ -28,7 +28,7 @@
             </x-ui.empty>
         @else
             <div class="table-responsive"><table class="table ui-table ux-rows">
-                <thead><tr><x-ui.th sort="company">บริษัท</x-ui.th><x-ui.th>สถานะ</x-ui.th><x-ui.th sort="ready">ความพร้อม</x-ui.th><x-ui.th col="โซลูชัน">โซลูชันที่จะคุย</x-ui.th><x-ui.th col="ติดตาม" sort="follow">ติดตาม</x-ui.th><x-ui.th col="ผู้ดูแล">ผู้ดูแล</x-ui.th></tr></thead>
+                <thead><tr><x-ui.th sort="company">บริษัท</x-ui.th><x-ui.th>สถานะ</x-ui.th><x-ui.th sort="ready">ความพร้อม</x-ui.th><x-ui.th>สินค้าที่เสนอขาย</x-ui.th><x-ui.th>คอมมิชชั่น</x-ui.th><x-ui.th col="ติดตาม" sort="follow">ติดตาม</x-ui.th><x-ui.th col="ผู้ดูแล">ผู้ดูแล</x-ui.th></tr></thead>
                 <tbody>@foreach ($rows as $l)
                     @php $p = $l->products->first(); @endphp
                     <tr data-id="{{ $l->id }}" data-panel="{{ route('leads.panel', $l) }}" tabindex="0">
@@ -46,6 +46,16 @@
                         <td data-m="tag">@if ($l->dnc_at)<x-ui.pill tone="danger" icon="slash-circle">ห้ามติดต่อ</x-ui.pill>@else<x-ui.pill map="lead" :status="$l->status" />@endif</td>
                         <td data-m="end"><span class="dl-rd">@include('leads.ready')</span></td>
                         <td>@if ($p)<span class="t-main">{{ $p->name }}</span><span class="t-sub">{{ $p->vendor->name }}{{ $l->products->count() > 1 ? ' และอีก '.($l->products->count() - 1) : '' }}</span>@else<span class="text-muted">-</span>@endif</td>
+                        <td>
+                            @if ($l->commission_company)
+                                <span class="t-main">{{ \App\Models\Lead::COMMISSION_COMPANIES[$l->commission_company] }}</span>
+                                @if ($l->commission_value !== null)
+                                    <span class="t-sub">{{ number_format((float) $l->commission_value, 2) }}{{ $l->commission_type === 'percent' ? '%' : ' บาท' }}</span>
+                                @endif
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </td>
                         <td>@if ($l->follow_on && ! $l->dnc_at)@php $fd = (int) today()->diffInDays($l->follow_on, false); @endphp<span class="{{ $fd < 0 ? 'text-danger' : ($fd <= 1 ? 'dl-dup' : '') }}">{{ $fd < 0 ? 'เลยมา '.-$fd.' วัน' : ($fd === 0 ? 'วันนี้' : ($fd === 1 ? 'พรุ่งนี้' : \App\Support\Ui\Ui::date($l->follow_on))) }}</span>@else<span class="text-muted">-</span>@endif</td>
                         <td>@if ($l->owner){{ $l->owner->name }}@else<span class="text-danger">ไม่มีผู้ดูแล</span>@endif</td>
                     </tr>@endforeach</tbody>
