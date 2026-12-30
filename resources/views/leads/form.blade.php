@@ -43,7 +43,10 @@
         <section class="ux-sec" id="sec3">
             <h2><span class="no">{{ $new ? 3 : 2 }}</span>เตรียมก่อนโทร</h2>
             <div class="ux-fields">
-                <x-ui.field name="products[]" id="f_products" label="สินค้าที่จะคุย" type="multi" :opts="$products" :value="$has" wide ph="เลือกจากแคตตาล็อก" />
+                <x-ui.field name="products[]" id="f_products" label="สินค้าที่เสนอขาย" type="multi" :opts="$products" :value="$has" wide ph="เลือกจากแคตตาล็อก" />
+                <x-ui.field name="commission_company" label="บริษัทผู้จ่ายคอมมิชชั่น" type="select" :opts="\App\Models\Lead::COMMISSION_COMPANIES" :value="$l->commission_company" ph="ยังไม่ระบุ" />
+                <x-ui.field name="commission_type" label="รูปแบบคอมมิชชั่น" type="select" :opts="\App\Models\Lead::COMMISSION_TYPES" :value="$l->commission_type" ph="เลือกรูปแบบ" />
+                <x-ui.field name="commission_value" label="คอมมิชชั่น" :value="$l->commission_value" max="13" hint="กรอกตัวเลขทศนิยมได้ 2 ตำแหน่ง เช่น 5.50 สำหรับ 5.50% หรือ 1500 สำหรับ 1,500 บาท" />
                 <x-ui.field name="note" label="โน้ตฝ่ายขาย" type="textarea" rows="4" :value="$l->note" max="5000" hint="เรื่องสำคัญให้เก็บเป็นหลักฐานที่หน้าลีด จะรู้ว่ามาจากไหน" />
                 <x-ui.field name="opener" label="ประโยคเปิดสาย" type="textarea" rows="2" :value="$l->opener" max="500" ph="พูดถึงเรื่องจริงของเขา แล้วถามต่อ" />
                 <x-ui.field name="questions" label="คำถามที่ต้องยืนยัน" type="textarea" rows="4" :value="$l->questions" max="3000" hint="บรรทัดละ 1 คำถาม" />

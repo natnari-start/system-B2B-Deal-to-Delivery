@@ -30,9 +30,13 @@ class Lead extends Model
 
     public const SOURCES = ['web' => 'เว็บไซต์ลูกค้า', 'refer' => 'มีคนแนะนำ', 'event' => 'งานอีเวนต์', 'site' => 'หน้าเว็บของเรา', 'inbound' => 'ลูกค้าติดต่อมา', 'social' => 'โซเชียล', 'old' => 'ลูกค้าเก่า', 'other' => 'อื่น ๆ'];
 
-    protected $fillable = ['workspace_id', 'company', 'industry_id', 'website', 'phone', 'about', 'current_system', 'source', 'source_note', 'status', 'owner_id', 'note', 'opener', 'questions', 'created_by', 'dnc_at', 'contract_ok'];
+    public const COMMISSION_COMPANIES = ['compux' => 'compuX'];
 
-    protected $casts = ['dnc_at' => 'datetime', 'touched_at' => 'datetime', 'follow_on' => 'date', 'contract_ok' => 'boolean'];
+    public const COMMISSION_TYPES = ['percent' => 'เปอร์เซ็นต์ (%)', 'amount' => 'จำนวนเงิน (บาท)'];
+
+    protected $fillable = ['workspace_id', 'company', 'industry_id', 'website', 'phone', 'about', 'current_system', 'source', 'source_note', 'status', 'owner_id', 'note', 'opener', 'questions', 'created_by', 'dnc_at', 'contract_ok', 'commission_company', 'commission_type', 'commission_value'];
+
+    protected $casts = ['dnc_at' => 'datetime', 'touched_at' => 'datetime', 'follow_on' => 'date', 'contract_ok' => 'boolean', 'commission_value' => 'decimal:2'];
 
     protected $attributes = ['status' => 'new', 'ready' => 0, 'dnc_at' => null, 'touched_at' => null, 'follow_on' => null, 'follow_kind' => null, 'next_step' => null, 'contract_ok' => false];
 
