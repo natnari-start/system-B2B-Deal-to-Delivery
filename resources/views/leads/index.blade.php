@@ -32,7 +32,17 @@
                 <tbody>@foreach ($rows as $l)
                     @php $p = $l->products->first(); @endphp
                     <tr data-id="{{ $l->id }}" data-panel="{{ route('leads.panel', $l) }}" tabindex="0">
-                        <td data-m="lead"><div class="t-cell"><x-ui.av :name="$l->company" /><div class="min-w-0"><b class="t-main" title="{{ $l->company }}">{{ $l->company }}</b><span class="t-sub">{{ $l->industry?->name ?? 'ยังไม่ระบุอุตสาหกรรม' }}</span></div></div></td>
+                        <td data-m="lead">
+                            <div class="t-cell"><x-ui.av :name="$l->company" /><div class="min-w-0"><b class="t-main" title="{{ $l->company }}">{{ $l->company }}</b><span class="t-sub">{{ $l->industry?->name ?? 'ยังไม่ระบุอุตสาหกรรม' }}</span></div></div>
+                            @if ($manage)
+                                <button type="button" class="btn btn-sm btn-light text-danger mt-2"
+                                    data-ux-post="{{ route('leads.destroy', $l) }}" data-method="DELETE"
+                                    data-ask="ลบลีด {{ $l->company }} ใช่ไหม"
+                                    aria-label="ลบลีด {{ $l->company }}">
+                                    <i class="bi bi-trash3" aria-hidden="true"></i>ลบลีด
+                                </button>
+                            @endif
+                        </td>
                         <td data-m="tag">@if ($l->dnc_at)<x-ui.pill tone="danger" icon="slash-circle">ห้ามติดต่อ</x-ui.pill>@else<x-ui.pill map="lead" :status="$l->status" />@endif</td>
                         <td data-m="end"><span class="dl-rd">@include('leads.ready')</span></td>
                         <td>@if ($p)<span class="t-main">{{ $p->name }}</span><span class="t-sub">{{ $p->vendor->name }}{{ $l->products->count() > 1 ? ' และอีก '.($l->products->count() - 1) : '' }}</span>@else<span class="text-muted">-</span>@endif</td>
