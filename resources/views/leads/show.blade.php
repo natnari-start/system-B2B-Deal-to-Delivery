@@ -12,7 +12,7 @@
     $live = $l->facts->filter->isLive(); $gone = $l->facts->reject->isLive(); $ok = $l->sources->where('status', 'ok')->pluck('title', 'id')->all();
     $off = (bool) $l->dnc_at; $now = $dncs->first(fn ($e) => $e->scope === 'lead' && ! $e->lifted_at);
 @endphp
-<x-ui.head :title="$l->company" icon="building" :sub="($l->industry?->name ?? 'ยังไม่ระบุอุตสาหกรรม').' · '.($l->owner ? 'ผู้ดูแล '.$l->owner->name : 'ไม่มีผู้ดูแล')">
+<x-ui.head :title="$l->company" icon="building" :sub="($l->isPerson() ? 'บุคคล' : ($l->industry?->name ?? 'ยังไม่ระบุอุตสาหกรรม')).' · '.($l->owner ? 'ผู้ดูแล '.$l->owner->name : 'ไม่มีผู้ดูแล')">
     @if ($can && ! $off)<a class="btn btn-primary" href="{{ route('calls.create', $l) }}"><i class="bi bi-telephone-plus" aria-hidden="true"></i>บันทึกการโทร</a><button type="button" class="btn btn-soft" data-ux-post="{{ route('emails.store', $l) }}"><i class="bi bi-envelope" aria-hidden="true"></i>เขียนอีเมล</button><a class="btn btn-light" href="{{ route('leads.edit', $l) }}"><i class="bi bi-pencil" aria-hidden="true"></i>แก้ไข</a>@endif
     @if (! $off || $manage)
         <div class="dropdown"><button type="button" class="btn btn-light" data-bs-toggle="dropdown" aria-label="คำสั่งอื่น"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
@@ -29,6 +29,25 @@
 @if ($l->follow_on && ! $off && ! in_array($l->status, ['paused', 'closed'], true))@php $fd = (int) today()->diffInDays($l->follow_on, false); @endphp<div class="ux-note {{ $fd < 0 ? 't-danger' : ($fd === 0 ? 't-warning' : '') }}"><i class="bi bi-calendar-check" aria-hidden="true"></i><span class="grow"><b>ติดตาม {{ $ui::date($l->follow_on, 'long') }}{{ $fd < 0 ? ' เลยมา '.-$fd.' วัน' : ($fd === 0 ? ' วันนี้' : '') }}</b> {{ $l->next_step }} ({{ \App\Models\Call::followKinds()[$l->follow_kind] ?? '-' }})</span></div>@endif
 <div class="ui-row c-8-4">
     <div class="min-w-0 d-grid gap-3 align-content-start">
+        @if ($l->isPerson())
+            <x-ui.card title="ข้อมูลติดต่อบุคคล" icon="person">
+                <dl class="mb-0">
+                    <dt>ชื่อบุคคล</dt><dd>{{ $l->company }}</dd>
+                    <dt>เบอร์โทรศัพท์</dt><dd>{{ $l->phone ?: '—' }}</dd>
+                    @foreach (['facebook_post_url' => 'ลิงก์โพสต์ Facebook', 'facebook_profile_url' => 'ลิงก์โปรไฟล์ Facebook'] as $field => $label)
+                        <dt>{{ $label }}</dt>
+                        <dd class="text-break">
+                            @if ($l->$field && ! $off)
+                                <a href="{{ $l->$field }}" target="_blank" rel="noopener noreferrer">{{ $l->$field }}</a>
+                            @else
+                                {{ $l->$field ?: '—' }}
+                            @endif
+                        </dd>
+                    @endforeach
+                    <dt>LINE</dt><dd class="text-break">{{ $l->line_contact ?: '—' }}</dd>
+                </dl>
+            </x-ui.card>
+        @endif
         <x-ui.card title="ก่อนโทร" icon="chat-quote">
             @if ($can && ! $off)<x-slot:more><a class="btn btn-sm btn-soft" href="{{ route('leads.edit', $l) }}#sec3">แก้บท</a></x-slot:more> @endif
             @if ($l->opener || $l->questionList())

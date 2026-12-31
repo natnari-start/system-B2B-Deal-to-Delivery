@@ -5,26 +5,33 @@
 @section('no-page-head', '1')
 
 @section('content')
-@php $new = ! $l->exists; $dups = session('dups'); $tag = $new ? '' : $l->tags->pluck('name')->implode(', '); @endphp
-<x-ui.head :title="$new ? 'เพิ่มลีด' : 'แก้ไข '.$l->company" icon="building" :sub="$new ? 'ใส่แค่ชื่อบริษัทก่อนก็ได้ ที่เหลือกลับมาเติมทีหลัง' : ''" />
-<form method="POST" action="{{ $new ? route('leads.store') : route('leads.update', $l) }}" class="ux-form" novalidate data-ux-draft="lead-{{ app(\App\Services\WorkspaceContext::class)->id() }}-{{ $l->id ?? 'new' }}">
+@php $new = ! $l->exists; $person = $l->isPerson(); $dups = session('dups'); $tag = $new ? '' : $l->tags->pluck('name')->implode(', '); @endphp
+<x-ui.head :title="$new ? ($person ? 'เพิ่มลีดบุคคล' : 'เพิ่มลีด') : 'แก้ไข '.$l->company" :icon="$person ? 'person' : 'building'" />
+<form method="POST" action="{{ $new ? route('leads.store') : route('leads.update', $l) }}" class="ux-form" novalidate data-ux-draft="lead-{{ app(\App\Services\WorkspaceContext::class)->id() }}-{{ $l->id ?? ($person ? 'new-person' : 'new') }}">
     @csrf @unless ($new) @method('PUT') @endunless
+    @if ($new && $person)<input type="hidden" name="lead_kind" value="person" data-no-draft>@endif
     <div class="ui-card min-w-0">
         @if ($dups)
             <div class="ux-note t-warning dl-dups" role="alert"><i class="bi bi-files" aria-hidden="true"></i><div class="grow"><b>อาจมีรายนี้อยู่แล้ว ยังไม่ได้บันทึก</b>
                 <ul>@foreach ($dups as $d)<li><a href="{{ route('leads.show', $d['id']) }}" target="_blank" rel="noopener">{{ $d['company'] }}</a><small>{{ $d['why'] }} · {{ $d['owner'] ? 'ผู้ดูแล '.$d['owner'] : 'ไม่มีผู้ดูแล' }}</small></li>@endforeach</ul>
-                <button type="submit" name="force" value="1" class="btn btn-sm btn-light">เป็นคนละบริษัท บันทึกเลย</button></div></div>
+                <button type="submit" name="force" value="1" class="btn btn-sm btn-light">เป็นคนละราย บันทึกเลย</button></div></div>
         @endif
         <section class="ux-sec" id="sec1">
-            <h2><span class="no">1</span>ข้อมูลบริษัท</h2>
+            <h2><span class="no">1</span>{{ $person ? 'ข้อมูลบุคคล' : 'ข้อมูลบริษัท' }}</h2>
             <div class="ux-fields">
-                <x-ui.field name="company" label="ชื่อบริษัท" :value="$l->company" req max="160" wide />
-                @include('partials.pick', ['name' => 'industry', 'label' => 'อุตสาหกรรม', 'value' => $new ? '' : $l->industry?->name, 'opts' => $industries, 'ph' => 'เลือก หรือพิมพ์ชื่อใหม่'])
+                <x-ui.field name="company" :label="$person ? 'ชื่อบุคคล' : 'ชื่อบริษัท'" :value="$l->company" req max="160" wide />
                 <x-ui.field name="phone" label="เบอร์โทรศัพท์" :value="$l->phone" max="30" ph="เช่น 02-000-0000 ต่อ 12" />
-                <x-ui.field name="website" label="เว็บไซต์" :value="$l->website" max="190" ph="example.com" en />
                 <x-ui.field name="province" label="จังหวัดที่อยู่" :value="$l->province" max="80" ph="เช่น กรุงเทพมหานคร" />
-                <x-ui.field name="current_system" label="ระบบที่ใช้อยู่ตอนนี้" :value="$l->current_system" max="500" ph="เช่น จดใน Excel" />
-                <x-ui.field name="about" label="ทำธุรกิจอะไร" type="textarea" rows="3" :value="$l->about" max="3000" />
+                @if ($person)
+                    <x-ui.field name="facebook_post_url" label="ลิงก์โพสต์ Facebook" :value="$l->facebook_post_url" max="500" ph="https://www.facebook.com/…" />
+                    <x-ui.field name="facebook_profile_url" label="ลิงก์โปรไฟล์ Facebook" :value="$l->facebook_profile_url" max="500" ph="https://www.facebook.com/…" />
+                    <x-ui.field name="line_contact" label="LINE" :value="$l->line_contact" max="255" ph="LINE ID หรือ ลิงก์ LINE" />
+                @else
+                    @include('partials.pick', ['name' => 'industry', 'label' => 'อุตสาหกรรม', 'value' => $new ? '' : $l->industry?->name, 'opts' => $industries, 'ph' => 'เลือก หรือพิมพ์ชื่อใหม่'])
+                    <x-ui.field name="website" label="เว็บไซต์" :value="$l->website" max="190" ph="example.com" en />
+                    <x-ui.field name="current_system" label="ระบบที่ใช้อยู่ตอนนี้" :value="$l->current_system" max="500" ph="เช่น จดใน Excel" />
+                    <x-ui.field name="about" label="ทำธุรกิจอะไร" type="textarea" rows="3" :value="$l->about" max="3000" />
+                @endif
             </div>
         </section>
         @if ($new)
