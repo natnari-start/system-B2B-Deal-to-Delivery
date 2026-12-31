@@ -82,9 +82,9 @@ class LeadController extends Controller
         return redirect()->route('leads.show', $l);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return $this->form(new Lead(['owner_id' => auth()->id()]));
+        return $this->form(new Lead(['owner_id' => auth()->id(), 'lead_kind' => $request->query('kind') === 'person' ? 'person' : 'company']));
     }
 
     public function edit(int $lead)
@@ -405,7 +405,12 @@ class LeadController extends Controller
     {
         $has = $l ? $l->products()->pluck('products.id')->all() : [];
         $manage = Gate::allows(Permissions::MANAGE);
+        $personal = $l ? $l->isPerson() : $request->input('lead_kind') === 'person';
         $d = $request->validate([
+            'lead_kind' => ['sometimes', Rule::in(array_keys(Lead::KINDS))],
+            'facebook_post_url' => ['nullable', 'url:http,https', 'max:500'],
+            'facebook_profile_url' => ['nullable', 'url:http,https', 'max:500'],
+            'line_contact' => ['nullable', 'string', 'max:255'],
             'company' => ['required', 'string', 'max:160'], 'industry' => ['nullable', 'string', 'max:80'], 'website' => ['nullable', 'string', 'max:190', 'regex:'.self::SITE], 'phone' => ['nullable', 'string', 'max:30', 'regex:/\d{3}/'],
             'about' => ['nullable', 'string', 'max:3000'], 'current_system' => ['nullable', 'string', 'max:500'], 'source' => ['nullable', Rule::in(array_keys(Lead::SOURCES))], 'source_note' => ['nullable', 'string', 'max:200'],
             'status' => ['required', Rule::in(array_keys(Status::opts('lead')))], 'note' => ['nullable', 'string', 'max:5000'], 'opener' => ['nullable', 'string', 'max:500'], 'questions' => ['nullable', 'string', 'max:3000'], 'tags' => ['nullable', 'string', 'max:500'],
@@ -416,10 +421,16 @@ class LeadController extends Controller
             'commission_value' => ['nullable', 'required_with:commission_type', 'numeric', 'decimal:0,2', 'min:0', $request->input('commission_type') === 'percent' ? 'max:100' : 'max:9999999999.99'],
             'owner_id' => ['nullable', Rule::in(array_merge(array_keys($this->leads->owners()), array_filter([$l?->owner_id])))],
         ], ['website.regex' => 'เว็บไซต์ไม่ถูกรูปแบบ เช่น example.com', 'phone.regex' => 'เบอร์โทรไม่ถูกต้อง', 'products.*.exists' => 'ไม่พบสินค้านี้ในแคตตาล็อก'],
-            ['company' => 'ชื่อบริษัท', 'province' => 'จังหวัดที่อยู่', 'industry' => 'อุตสาหกรรม', 'website' => 'เว็บไซต์', 'about' => 'รายละเอียดธุรกิจ', 'current_system' => 'ระบบที่ใช้อยู่', 'source' => 'แหล่งที่มา', 'note' => 'โน้ตฝ่ายขาย', 'opener' => 'ประโยคเปิดสาย', 'questions' => 'คำถาม', 'tags' => 'แท็ก', 'commission_company' => 'บริษัทผู้จ่ายคอมมิชชั่น', 'commission_type' => 'รูปแบบคอมมิชชั่น', 'commission_value' => 'คอมมิชชั่น', 'owner_id' => 'ผู้ดูแล', 'status' => 'สถานะ']);
+            ['company' => $personal ? 'ชื่อบุคคล' : 'ชื่อบริษัท', 'facebook_post_url' => 'ลิงก์โพสต์ Facebook', 'facebook_profile_url' => 'ลิงก์โปรไฟล์ Facebook', 'line_contact' => 'LINE', 'province' => 'จังหวัดที่อยู่', 'industry' => 'อุตสาหกรรม', 'website' => 'เว็บไซต์', 'about' => 'รายละเอียดธุรกิจ', 'current_system' => 'ระบบที่ใช้อยู่', 'source' => 'แหล่งที่มา', 'note' => 'โน้ตฝ่ายขาย', 'opener' => 'ประโยคเปิดสาย', 'questions' => 'คำถาม', 'tags' => 'แท็ก', 'commission_company' => 'บริษัทผู้จ่ายคอมมิชชั่น', 'commission_type' => 'รูปแบบคอมมิชชั่น', 'commission_value' => 'คอมมิชชั่น', 'owner_id' => 'ผู้ดูแล', 'status' => 'สถานะ']);
         $lead = ['industry_id' => $this->leads->industry($d['industry'] ?? null)];
         foreach (['company', 'website', 'phone', 'about', 'current_system', 'source', 'source_note', 'status', 'note', 'opener', 'questions'] as $k) {
             $lead[$k] = $d[$k] ?? null;
+        }
+        if ($personal) {
+            $lead += array_intersect_key($d, array_flip(['facebook_post_url', 'facebook_profile_url', 'line_contact']));
+            if (! $l) {
+                $lead['lead_kind'] = 'person';
+            }
         }
         if ($request->has('province')) {
             $lead['province'] = $d['province'] ?? null;
@@ -456,6 +467,7 @@ class LeadController extends Controller
     private function fields(): array
     {
         $rows = [
+            ['name' => 'kind', 'label' => 'ประเภทลีด', 'opts' => Lead::KINDS],
             ['name' => 'industry', 'label' => 'อุตสาหกรรม', 'opts' => Industry::here()->orderBy('name')->pluck('name', 'id')->all()],
             ['name' => 'owner', 'label' => 'ผู้ดูแล', 'opts' => $this->holders()],
             ['name' => 'status', 'label' => 'สถานะ', 'opts' => Status::opts('lead')],
@@ -470,7 +482,8 @@ class LeadController extends Controller
     {
         $q = Lead::here();
         $id = fn (string $k) => ctype_digit(Ui::q($k)) ? (int) Ui::q($k) : null;
-        $q->when($id('industry'), fn ($x, $v) => $x->where('industry_id', $v))
+        $q->when(isset(Lead::KINDS[Ui::q('kind')]), fn ($x) => $x->where('lead_kind', Ui::q('kind')))
+            ->when($id('industry'), fn ($x, $v) => $x->where('industry_id', $v))
             ->when($id('owner'), fn ($x, $v) => $x->where('owner_id', $v))->when(Ui::q('owner') === 'none', fn ($x) => $x->whereNull('owner_id'))
             ->when($id('tag'), fn ($x, $v) => $x->whereHas('tags', fn ($t) => $t->whereKey($v)))
             ->when(isset(Status::opts('lead')[Ui::q('status')]), fn ($x) => $x->where('status', Ui::q('status')))

@@ -7,6 +7,7 @@
 <x-ui.head title="ทะเบียนลีด" icon="building" sub="บริษัทที่กำลังเตรียมโทรและกำลังคุยอยู่">
     @if ($manage && $holders)<button type="button" class="btn btn-light" data-ux-form="#transferForm"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>โอนลีด</button>@endif
     @if ($manage)<a class="btn btn-light" href="{{ route('leads.import') }}"><i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>นำเข้า Excel</a>@endif
+    <a class="btn btn-light" href="{{ route('leads.create', ['kind' => 'person']) }}"><i class="bi bi-person-plus" aria-hidden="true"></i>เพิ่มลีดบุคคล</a>
     <a class="btn btn-primary ux-hide-m" href="{{ route('leads.create') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>เพิ่มลีด</a>
 </x-ui.head>
 <x-ui.list key="leads" unit="ราย" side>
@@ -18,7 +19,7 @@
         ['label' => 'ห้ามติดต่อ', 'num' => (int) $n->dnc, 'icon' => 'slash-circle', 'tint' => 'danger', 'key' => 'dnc'],
         ['label' => 'ไม่มีผู้ดูแล', 'num' => (int) $n->free, 'icon' => 'person-slash', 'tint' => 'warning', 'key' => 'free'],
     ]" :n="3" /></x-slot:kpis>
-    <x-slot:filter><x-ui.filter ph="ค้นหาบริษัท ผู้ติดต่อ เบอร์ หรือสินค้า" :fields="$filters" :excel="$manage && $any ? route('leads.export', request()->query()) : null" /></x-slot:filter>
+    <x-slot:filter><x-ui.filter ph="ค้นหาชื่อบริษัทหรือบุคคล ผู้ติดต่อ เบอร์ หรือสินค้า" :fields="$filters" :excel="$manage && $any ? route('leads.export', request()->query()) : null" /></x-slot:filter>
     <x-slot:views><x-ui.views :items="[['label' => 'ทั้งหมด', 'q' => ''], ['label' => 'ของฉัน', 'q' => 'owner='.$me], ['label' => 'ของฉันที่ถึงวันติดตาม', 'q' => 'owner='.$me.'&k=follow'], ['label' => 'ของฉันที่พร้อมโทร', 'q' => 'owner='.$me.'&k=ready'], ['label' => 'เพิ่มล่าสุด', 'q' => 'sort=new&dir=desc'], ...($manage && \App\Services\Forget::months() ? [['label' => 'ใกล้ลบข้อมูล', 'q' => 'k=forget']] : [])]" /></x-slot:views>
     <x-slot:chips><x-ui.chips :fields="$filters" /></x-slot:chips>
     <div class="ui-table-wrap">
@@ -28,12 +29,12 @@
             </x-ui.empty>
         @else
             <div class="table-responsive"><table class="table ui-table ux-rows">
-                <thead><tr><x-ui.th sort="company">บริษัท</x-ui.th><x-ui.th>เบอร์โทรศัพท์</x-ui.th><x-ui.th>จังหวัดที่อยู่</x-ui.th><x-ui.th>สถานะ</x-ui.th><x-ui.th sort="ready">ความพร้อม</x-ui.th><x-ui.th>สินค้าที่เสนอขาย</x-ui.th><x-ui.th>คอมมิชชั่น</x-ui.th><x-ui.th col="ติดตาม" sort="follow">ติดตาม</x-ui.th><x-ui.th col="ผู้ดูแล">ผู้ดูแล</x-ui.th></tr></thead>
+                <thead><tr><x-ui.th sort="company">ชื่อบริษัท / บุคคล</x-ui.th><x-ui.th>เบอร์โทรศัพท์</x-ui.th><x-ui.th>จังหวัดที่อยู่</x-ui.th><x-ui.th>สถานะ</x-ui.th><x-ui.th sort="ready">ความพร้อม</x-ui.th><x-ui.th>สินค้าที่เสนอขาย</x-ui.th><x-ui.th>คอมมิชชั่น</x-ui.th><x-ui.th col="ติดตาม" sort="follow">ติดตาม</x-ui.th><x-ui.th col="ผู้ดูแล">ผู้ดูแล</x-ui.th></tr></thead>
                 <tbody>@foreach ($rows as $l)
                     @php $p = $l->products->first(); @endphp
                     <tr data-id="{{ $l->id }}" data-panel="{{ route('leads.panel', $l) }}" tabindex="0">
                         <td data-m="lead">
-                            <div class="t-cell"><x-ui.av :name="$l->company" /><div class="min-w-0"><b class="t-main" title="{{ $l->company }}">{{ $l->company }}</b><span class="t-sub">{{ $l->industry?->name ?? 'ยังไม่ระบุอุตสาหกรรม' }}</span></div></div>
+                            <div class="t-cell"><x-ui.av :name="$l->company" /><div class="min-w-0"><b class="t-main" title="{{ $l->company }}">{{ $l->company }}</b><span class="t-sub">{{ $l->isPerson() ? 'บุคคล' : ($l->industry?->name ?? 'ยังไม่ระบุอุตสาหกรรม') }}</span></div></div>
                             <div class="d-md-none">
                                 <span class="t-sub">โทร {{ $l->phone ?: '—' }}</span>
                                 <span class="t-sub">จังหวัด {{ $l->province ?: '—' }}</span>

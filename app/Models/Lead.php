@@ -30,11 +30,13 @@ class Lead extends Model
 
     public const SOURCES = ['web' => 'เว็บไซต์ลูกค้า', 'refer' => 'มีคนแนะนำ', 'event' => 'งานอีเวนต์', 'site' => 'หน้าเว็บของเรา', 'inbound' => 'ลูกค้าติดต่อมา', 'social' => 'โซเชียล', 'old' => 'ลูกค้าเก่า', 'other' => 'อื่น ๆ'];
 
+    public const KINDS = ['company' => 'บริษัท', 'person' => 'บุคคล'];
+
     public const COMMISSION_COMPANIES = ['compux' => 'compuX'];
 
     public const COMMISSION_TYPES = ['percent' => 'เปอร์เซ็นต์ (%)', 'amount' => 'จำนวนเงิน (บาท)'];
 
-    protected $fillable = ['workspace_id', 'company', 'industry_id', 'website', 'phone', 'province', 'about', 'current_system', 'source', 'source_note', 'status', 'owner_id', 'note', 'opener', 'questions', 'created_by', 'dnc_at', 'contract_ok', 'commission_company', 'commission_type', 'commission_value'];
+    protected $fillable = ['workspace_id', 'company', 'lead_kind', 'facebook_post_url', 'facebook_profile_url', 'line_contact', 'industry_id', 'website', 'phone', 'province', 'about', 'current_system', 'source', 'source_note', 'status', 'owner_id', 'note', 'opener', 'questions', 'created_by', 'dnc_at', 'contract_ok', 'commission_company', 'commission_type', 'commission_value'];
 
     protected $casts = ['dnc_at' => 'datetime', 'touched_at' => 'datetime', 'follow_on' => 'date', 'contract_ok' => 'boolean', 'commission_value' => 'decimal:2'];
 
@@ -108,6 +110,11 @@ class Lead extends Model
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'lead_product')->withTrashed();
+    }
+
+    public function isPerson(): bool
+    {
+        return $this->lead_kind === 'person';
     }
 
     public function isReady(): bool
